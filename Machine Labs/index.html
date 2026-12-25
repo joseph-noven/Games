@@ -1,0 +1,255 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>MACHINE LAB</title>
+<meta name="claude:search" content="MACHINE LAB is a mechanical engineering sandbox game. Place motors, gears, pulleys, belts, flywheels, winches and ramps, press play and watch torque, speed ratio and energy numbers respond. Includes guided experiments, challenges and saved machines in a dark industrial control-room look for phone and desktop.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+/* STYLE */
+:root{--bg:#0a0c0f;--p:#14181d;--p2:#1d232a;--ln:#2c343e;--tx:#e9edf0;--mu:#8e9aa6;--cy:#22d3ee;--am:#f5a524;--gn:#34d399;--rd:#f0524f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13px/1.35 system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden;user-select:none}
+button{font:inherit;color:var(--tx);background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:6px 10px;min-height:36px;cursor:pointer;transition:border-color .15s,transform .1s}
+button:hover{border-color:var(--cy)}button:active{transform:scale(.96)}button.on{background:#0e3a44;border-color:var(--cy);color:var(--cy)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--cy)}
+input,select{font:inherit;color:var(--tx);background:#0d1115;border:1px solid var(--ln);border-radius:6px;padding:6px;user-select:text;min-height:34px}
+input[type=range]{width:100%;accent-color:var(--cy);padding:0}
+.mu{color:var(--mu)}.am{color:var(--am)}
+#ov{position:fixed;inset:0;z-index:50;display:none;padding:10px;overflow:auto;background:radial-gradient(circle at 50% 25%,#13222c,#0a0c0f 70%)}#ov.s{display:flex}
+body.inlab #ov{background:#0a0c0fe8}
+.card{margin:auto;width:100%;max-width:540px;padding:18px 20px;border:1px solid var(--ln);border-radius:12px;background:linear-gradient(#1b2128,#14181d);box-shadow:0 20px 60px #000b;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+h1{margin:0 0 6px;font-size:32px;letter-spacing:.2em;color:var(--cy);text-shadow:0 0 18px #22d3ee55}h2{margin:0 0 10px;font-size:15px;letter-spacing:.14em;color:var(--am)}h4{margin:12px 0 4px;font-size:11px;letter-spacing:.14em;color:var(--cy);text-transform:uppercase}
+.card button{display:block;width:100%;margin:6px 0;text-align:left}.big{padding:11px 14px;font-weight:600;letter-spacing:.08em}.big span{font-weight:400;letter-spacing:0}
+.br{display:flex;gap:6px}.br button{margin:4px 0}.stars{font-size:30px;color:var(--am)}
+#lab{display:none;position:relative;height:100%;grid-template:"t t t" 42px "l c r" minmax(0,1fr) "b b b" auto/116px minmax(0,1fr) 220px}body.inlab #lab{display:grid}
+#tb,#bb{display:flex;gap:6px;align-items:center;padding:3px 8px;background:var(--p);overflow-x:auto;white-space:nowrap}#tb{grid-area:t;border-bottom:1px solid var(--ln)}#bb{grid-area:b;border-top:1px solid var(--ln)}
+#lp{grid-area:l;background:var(--p);border-right:1px solid var(--ln);overflow:auto;padding:6px}#rp{grid-area:r;background:var(--p);border-left:1px solid var(--ln);overflow:auto;padding:8px}
+#cn{grid-area:c;position:relative;min-width:0;min-height:0}#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.pi{display:flex;flex-direction:column;align-items:center;width:100%;margin-bottom:6px;padding:4px;font-size:11px;min-height:56px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:5px 0}.row button{min-height:30px}
+.d{padding:3px 6px;margin:3px 0;border-left:3px solid;background:#0004;font-size:12px}.d.o{border-color:var(--gn)}.d.w{border-color:var(--am)}.d.b{border-color:var(--rd)}
+#ob{position:absolute;left:8px;top:8px;max-width:min(340px,70%);padding:6px 9px;border:1px solid var(--ln);border-left:3px solid var(--cy);border-radius:6px;background:#0b0e12e0;font-size:12px;cursor:pointer}#ob.c{max-height:24px;overflow:hidden}
+#zm{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px}#zm button{width:38px;padding:0}
+#gr{width:100%;height:64px;display:block;background:#0d1115;border-radius:4px}
+#tt{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);padding:8px 14px;border-radius:8px;background:#0e3a44;border:1px solid var(--cy);opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw}#tt.s{opacity:1}
+#rot{display:none;position:fixed;inset:0;z-index:99;background:var(--bg);align-items:center;justify-content:center;flex-direction:column;text-align:center;font-size:18px;gap:8px}
+.hm{display:none}
+@media(max-width:860px),(max-height:480px){#lab{grid-template-columns:92px minmax(0,1fr) 0}#rp{grid-area:auto;position:absolute;right:0;top:42px;bottom:48px;width:min(250px,65vw);z-index:5;transform:translateX(105%);transition:transform .2s;box-shadow:-8px 0 20px #000a}#rp.open{transform:none}.hm{display:inline-block}#bb{gap:4px;padding:3px}#bb button{padding:4px 7px}}
+@media(orientation:portrait)and(max-width:700px){body.inlab #rot{display:flex}}
+.rm *{transition:none!important;animation:none!important}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div id="ov" class="s"></div>
+<div id="lab">
+<div id="tb"><b style="color:var(--cy);letter-spacing:.14em">⚙ MACHINE LAB</b><span id="md" class="mu"></span><span style="flex:1"></span><button class="hm" onclick="$('#rp').classList.toggle('open')">Panel</button><button onclick="saveDlg()">Save</button><button onclick="sett()">Settings</button><button onclick="menu()">Exit</button></div>
+<div id="lp" aria-label="Component library"></div>
+<div id="cn"><canvas id="cv" aria-label="Machine workspace"></canvas><div id="ob" onclick="this.classList.toggle('c')"></div><div id="zm"><button onclick="zoom(1.25)" aria-label="Zoom in">+</button><button onclick="zoom(.8)" aria-label="Zoom out">−</button><button onclick="fit()" aria-label="Fit view">⌂</button></div></div>
+<div id="rp"><h4>Properties</h4><div id="pp"></div><h4>Instruments</h4><div id="inst"></div><canvas id="gr" width="200" height="64"></canvas><div class="mu" style="font-size:10px">Cyan: motor rpm. Amber: output rpm.</div><h4>Diagnostics</h4><div id="dg"></div><p class="mu" style="font-size:10px">Simplified model: rigid parts, no belt slip, DC-motor torque curve, Coulomb and viscous friction. For learning, not engineering certification.</p></div>
+<div id="bb"><button id="pl" onclick="play()">▶ Play</button><button onclick="stp()">Step</button><button onclick="reset()">Reset</button><select id="spd" aria-label="Simulation speed" onchange="S.spd=+this.value"><option value=".25">0.25×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select><button onclick="undo()" aria-label="Undo">↶</button><button onclick="redo()" aria-label="Redo">↷</button><button onclick="dup()">Copy</button><button onclick="del()">Delete</button><button onclick="clr()">Clear</button><button id="bs" onclick="tgl('snap')">Snap</button><button id="bo" onclick="tgl('lbl')">Overlays</button><span id="stt" class="mu"></span></div>
+</div>
+<div id="rot"><div style="font-size:42px">⟳</div>Rotate your device to landscape<span class="mu" style="font-size:13px">The workshop needs a wide screen.</span></div>
+<div id="tt" role="status"></div>
+<script>
+/* CORE + DATA */
+const $=s=>document.querySelector(s),TAU=Math.PI*2,G=981,H=1/240,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LS={g(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ST=Object.assign({snd:1,vol:.6,rm:matchMedia('(prefers-reduced-motion:reduce)').matches,snap:1,lbl:1},LS.g('ml_set',{}));
+const blank=()=>({parts:[],belts:[],nid:1,t:0,run:0,spd:1,t90:null,sel:null,done:0,hold:0,tin:0,mesh:[],near:[],sg:[],imp:0});
+let PG=LS.g('ml_pg',{}),S=blank(),lv=null,cam={x:0,y:0,z:1},arm=null,U=[],Rr=[],bf=null,nets=[],acc=0,hacc=0,hist=[],fr=0,lt=0,inLab=0,mp=null,drg=null,dpr=1,tt0,AC,hum,stepq=0,lastName='';
+const cv=$('#cv'),cx=cv.getContext('2d');document.documentElement.classList.toggle('rm',ST.rm);
+const DEF={motor:{tq:20,rpm:120,dir:1,on:1},gear:{n:18},pulley:{r:24},fly:{m:10},drum:{r:24,m:20},ball:{m:2,mu:.3},plat:{w:140,a:0,mu:.3},target:{w:80}};
+const NAME={motor:'Motor',gear:'Gear',pulley:'Pulley',fly:'Flywheel',drum:'Winch drum',ball:'Ball',plat:'Platform',target:'Target'};
+const TIP={motor:'Rotation source. Put gears or pulleys on the same centre to mount them on its shaft.',gear:'Meshes when pitch circles touch. Reverses direction; speed scales with the teeth ratio.',pulley:'Join two with a belt. Same direction; speed scales with the radius ratio.',fly:'Heavy disc. Stores energy and resists speed changes.',drum:'Winds a rope that lifts a hanging load. Clockwise lifts.',belt:'Tap two rotating parts to join them. Tap the same pair again to remove the belt.',ball:'Free ball with gravity, friction and collisions.',plat:'Fixed surface. Use the angle slider to tilt it.',ramp:'Platform tilted 25°. Balls roll down it.',target:'Goal zone for balls.'};
+const PAL=[['motor','motor',{}],['gear','gear',{}],['pulley','pulley',{}],['fly','fly',{}],['drum','drum',{}],['belt','belt'],['ball','ball',{}],['plat','plat',{}],['ramp','plat',{a:25}],['target','target',{}]];
+const PN={belt:'Belt tool',ramp:'Ramp',plat:'Platform'},nm=k=>PN[k]||NAME[k];
+const ROT={motor:1,gear:1,pulley:1,fly:1,drum:1};
+const SC={motor:[['tq','Torque','N·m',5,60,1],['rpm','Max speed','rpm',30,300,10],['dir','Direction'],['on','Power']],gear:[['n','Teeth','',12,48,6]],pulley:[['r','Radius','cm',12,60,12]],fly:[['m','Mass','kg',2,30,1]],drum:[['r','Radius','cm',12,48,12],['m','Hanging load','kg',0,80,1]],ball:[['m','Mass','kg',.5,20,.5],['mu','Friction μ','',0,1,.05]],plat:[['w','Length','cm',60,300,20],['a','Angle','°',-60,60,5],['mu','Friction μ','',0,1,.05]],target:[['w','Width','cm',40,160,20]]};
+const TL={dir:v=>v>0?'CW ↻':'CCW ↺',on:v=>v?'ON':'OFF'};
+const R=p=>p.t=='gear'?p.p.n*2:p.t=='motor'?14:p.t=='fly'?48:p.p.r,IN=p=>p.t=='motor'?.1:.5*(p.t=='fly'?p.p.m:1)*(R(p)/100)**2,sz=a=>10+3*Math.sqrt(a.p.m);
+const sn=v=>ST.snd!==undefined&&ST.snap?Math.round(v/12)*12:v,gp=id=>S.parts.find(p=>p.id==id),M0=()=>S.parts.find(p=>p.t=='motor'),nof=p=>nets.find(n=>n.k.has(p.id));
+const cnt=t=>S.parts.filter(p=>p.t==t&&!p.lock).length,ok=t=>!lv||(lv.allow[t]!=null&&cnt(t)<lv.allow[t]);
+const seg=p=>{const a=p.p.a*Math.PI/180,c=Math.cos(a)*p.p.w/2,s=Math.sin(a)*p.p.w/2;return[p.x-c,p.y-s,p.x+c,p.y+s]};
+const LV=[
+{id:'e1',m:'exp',n:'Gear Ratios',d:'Trade speed for torque',i:'Gears change speed by the ratio of their teeth, and reverse direction at every mesh.',g:'Spin a gear at one third of motor speed or slower. Put a gear on the motor shaft (same centre) and mesh a bigger gear against it.',pre:[['motor',0,192,{}]],allow:{gear:3},par:2,ck:s=>{const m=M0();return Math.abs(m.w)>3&&s.parts.some(p=>p.t=='gear'&&!p.lock&&Math.abs(p.w)>.2&&Math.abs(p.w)<=.34*Math.abs(m.w))},x:'Output speed = input speed × driver teeth ÷ driven teeth. Torque rises by the inverse, minus friction.'},
+{id:'e2',m:'exp',n:'Flywheel',d:'Rotational inertia',i:'A flywheel stores energy (½Iω²) and resists changes of speed.',g:'Mount a flywheel on the motor shaft, press Reset, then Play. Reach 90% speed in more than 1.2 s.',pre:[['motor',0,192,{}]],allow:{fly:1},par:1,hold:.05,ck:s=>{const m=M0(),f=s.parts.find(p=>p.t=='fly');return f&&s.t90>1.2&&nof(f)==nof(m)},x:'Spin-up time grows with inertia I = ½mr². A flywheel is slow to start and slow to stop, which smooths out speed.'},
+{id:'e3',m:'exp',n:'Belt Transmission',d:'Pulleys and belts',i:'A belt links two pulleys: same direction, speeds in inverse ratio of the radii.',g:'Put a pulley on the motor shaft and another over 150 cm away. Join them with the Belt tool, then Play.',pre:[['motor',0,192,{}]],allow:{pulley:3},belt:1,par:2,ck:s=>s.belts.length>0&&s.parts.some(p=>p.t=='pulley'&&!p.lock&&Math.hypot(p.x-M0().x,p.y-M0().y)>150&&Math.abs(p.w)>1),x:'Belts carry rotation over a distance without reversing it. Speed ratio = driver radius ÷ driven radius.'},
+{id:'e4',m:'exp',n:'Mechanical Advantage',d:'Lift with a weak motor',i:'The motor gives 20 N·m but the 25 kg load needs about 59 N·m at the drum.',g:'Raise the load 120 cm. Build a reduction of at least 3:1 between the motor and the winch. If the load goes down, flip the motor direction.',pre:[['motor',0,192,{}],['drum',360,192,{r:24,m:25}]],L0:180,allow:{gear:4,pulley:4},belt:1,par:4,ck:s=>s.parts.some(p=>p.t=='drum'&&p.p.L<=60),x:'A reduction multiplies torque by the ratio and divides speed by it. Work in equals work out, apart from friction.'},
+{id:'c1',m:'chal',n:'Ball Run',d:'Easy: deliver the ball',i:'Gravity and friction move the ball along ramps.',g:'Get the ball into the target zone and keep it there for 0.8 s. You have 3 platforms or ramps.',pre:[['ball',-48,-60,{m:2}],['target',432,456,{w:80}],['plat',480,400,{w:240,a:90}]],allow:{plat:3},par:2,ck:s=>s.tin>.8,x:'On a slope the ball accelerates at g·sinθ minus friction. Each surface redirects its motion.'},
+{id:'c2',m:'chal',n:'Overdrive',d:'Medium: speed it up',i:'This motor only reaches 60 rpm.',g:'Spin a gear at 150 rpm or more using at most 3 gears.',pre:[['motor',0,192,{rpm:60,tq:25}]],allow:{gear:3},par:2,ck:s=>s.parts.some(p=>p.t=='gear'&&!p.lock&&Math.abs(p.w)>=15.7),x:'A small driven gear turns faster than a large driver. Overdrive trades torque for speed.'},
+{id:'c3',m:'chal',n:'Heavy Lift',d:'Hard: 50 kg, 20 N·m motor',i:'The load needs about 118 N·m at the drum.',g:'Raise the load 120 cm with at most 4 gears and 3 pulleys. No single stage is enough, so compound two.',pre:[['motor',0,192,{tq:20,rpm:150}],['drum',360,192,{r:24,m:50}]],L0:180,allow:{gear:4,pulley:3},belt:1,par:4,ck:s=>s.parts.some(p=>p.t=='drum'&&p.p.L<=60),x:'Overall ratio is the product of the stages. You needed about 6:1, more than any single stage gives.'}];
+const doneN=()=>LV.filter(l=>l.m=='exp'&&PG[l.id]).length,unl=l=>l.m=='exp'?(LV.indexOf(l)==0||!!PG[LV[LV.indexOf(l)-1].id]):doneN()>=2;
+/* PARTS + HISTORY */
+function add(t,x,y,p,lock){const o={id:S.nid++,t,x,y,p:Object.assign({},DEF[t],p),w:0,th:0,lock:lock?1:0};if(t=='ball'){o.x0=x;o.y0=y;o.vx=o.vy=0}if(t=='drum')o.p.L=o.p.L0=lv&&lv.L0||160;S.parts.push(o);return o}
+const snap=()=>JSON.stringify({p:S.parts,b:S.belts,n:S.nid});
+function pu(){U.push(snap());if(U.length>60)U.shift();Rr=[]}
+function ld(s){const o=JSON.parse(s);S.parts=o.p;S.belts=o.b;S.nid=o.n;if(!gp(S.sel))S.sel=null;ui()}
+const undo=()=>{if(U.length){Rr.push(snap());ld(U.pop())}},redo=()=>{if(Rr.length){U.push(snap());ld(Rr.pop())}};
+function place(t,o,w){if(!ok(t))return toast(lv?'Part limit reached for this task':'Cannot place here');pu();const p=add(t,sn(w.x),sn(w.y),{...o});S.sel=p.id;sfx('place');ui()}
+function put(k,w){const e=PAL.find(x=>x[0]==k);place(e[1],e[2],w)}
+function tap(w){if(arm=='belt')beltTap(w);else{put(arm,w);arm=null;hl()}}
+function del(){const p=gp(S.sel);if(!p)return toast('Select a part first');if(p.lock)return toast('That part is fixed by the task');pu();S.parts=S.parts.filter(x=>x!=p);S.belts=S.belts.filter(b=>!b.includes(p.id));S.sel=null;sfx('hit');ui()}
+function dup(){const p=gp(S.sel);if(!p||p.lock)return toast('Select an unlocked part first');if(!ok(p.t))return toast('Part limit reached');pu();const q=add(p.t,p.x+24,p.y+24,JSON.parse(JSON.stringify(p.p)));S.sel=q.id;ui()}
+function clr(){pu();S.parts=S.parts.filter(p=>p.lock);S.belts=S.belts.filter(([a,b])=>gp(a)&&gp(b));S.sel=null;reset();toast('Cleared. Undo brings it back.')}
+function beltTap(w){const h=hits(w).find(p=>ROT[p.t]);if(!h){bf=null;return toast('Tap a rotating part')}if(!bf){bf=h.id;return toast('Now tap the second part')}if(bf==h.id){bf=null;return}
+ const i=S.belts.findIndex(b=>b.includes(bf)&&b.includes(h.id));pu();if(i>=0){S.belts.splice(i,1);toast('Belt removed')}else{S.belts.push([bf,h.id]);sfx('link');toast('Belt connected')}bf=null;arm=null;hl();ui()}
+function setp(k,v){const p=gp(S.sel);if(!p||p.lock)return;p.p[k]=v;const e=$('#v_'+k);if(e)e.textContent=v+e.dataset.u}
+function tg(k){const p=gp(S.sel);if(!p||p.lock&&p.t!='motor')return;pu();p.p[k]=k=='dir'?-p.p[k]:1-p.p[k];props()}
+function tgl(k){ST[k]=!ST[k]?1:0;LS.s('ml_set',ST);ui()}
+/* PHYSICS */
+function build(){const P=S.parts.filter(p=>ROT[p.t]),adj=new Map(P.map(p=>[p.id,[]]));S.mesh=[];S.near=[];
+ const ed=(a,b,f)=>{adj.get(a.id).push([b,f]);adj.get(b.id).push([a,1/f])};
+ for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+  if(d<6)ed(a,b,1);else if(a.t=='gear'&&b.t=='gear'){const s=R(a)+R(b);if(Math.abs(d-s)<=8){ed(a,b,-R(a)/R(b));S.mesh.push([a,b])}else if(d<s-8)S.near.push(['overlap',a,b,s-d]);else if(d<s+30)S.near.push(['gap',a,b,d-s])}}
+ const co=(x,y)=>P.some(c=>c!=x&&c.t=='gear'&&Math.hypot(c.x-x.x,c.y-x.y)<6&&S.mesh.some(m=>m.includes(c)&&m.includes(y)));S.near=S.near.filter(([,a,b])=>!co(a,b)&&!co(b,a));
+ for(const[i,j]of S.belts){const a=gp(i),b=gp(j);if(a&&b)ed(a,b,R(a)/R(b))}
+ nets=[];const seen=new Set();
+ for(const r of P){if(seen.has(r.id))continue;const n={nodes:[],k:new Map([[r.id,1]]),jam:0,tq:0,tl:0,w:0},q=[r];seen.add(r.id);
+  while(q.length){const a=q.shift();n.nodes.push(a);for(const[b,f]of adj.get(a.id)){const kb=n.k.get(a.id)*f;if(!n.k.has(b.id)){n.k.set(b.id,kb);seen.add(b.id);q.push(b)}else if(Math.abs(n.k.get(b.id)-kb)>1e-6*(1+Math.abs(kb)))n.jam=1}}
+  for(const a of n.nodes){const k=Math.abs(n.k.get(a.id));if(a.t=='motor'&&a.p.on)n.tq+=k*a.p.tq;if(a.t=='drum'){a.Lm=Math.max(60,Math.min(600,480-a.y-sz(a)));if(a.p.m>0)n.tl+=k*a.p.m*9.81*a.p.r/100}}
+  nets.push(n)}
+ S.sg=[[-4e3,480,4e3,480,.4]];for(const p of S.parts)if(p.t=='plat')S.sg.push([...seg(p),p.p.mu])}
+function sub(h){for(const n of nets){let w=n.nodes[0].w,I=0,tau=0,B=0,C=0;
+  for(const a of n.nodes){const k=n.k.get(a.id),wi=k*w;I+=IN(a)*k*k;B+=.02*k*k;C+=.3*Math.abs(k);
+   if(a.t=='motor'&&a.p.on){const wt=a.p.dir*a.p.rpm*TAU/60;tau+=k*cl(a.p.dir*a.p.tq*(1-wi/wt),-a.p.tq,a.p.tq)}
+   if(a.t=='drum'&&a.p.m>0&&a.p.L<a.Lm-.01){tau-=k*a.p.m*9.81*a.p.r/100;I+=a.p.m*(k*a.p.r/100)**2}}
+  w+=(tau-B*w-C*Math.tanh(w*15))/Math.max(I,.02)*h;if(n.jam)w=0;let st=0;
+  for(const a of n.nodes){const k=n.k.get(a.id);a.th+=k*w*h;if(a.t=='drum'){const L=a.p.L-k*w*a.p.r*h;a.p.L=cl(L,20,a.Lm);if(L<20||L>a.Lm)st=1}}
+  if(st)w=0;for(const a of n.nodes)a.w=n.k.get(a.id)*w;n.w=w}
+ for(const b of S.parts)if(b.t=='ball'){b.vy+=G*h;b.x+=b.vx*h;b.y+=b.vy*h;b.th+=b.vx/12*h;for(const o of S.parts)if(o!=b&&(o.t=='ball'||ROT[o.t]&&o.t!='motor'))touch(b,o,h);for(const s of S.sg)hit(b,s,h)}}
+function touch(b,o,h){const ball=o.t=='ball',r=ball?12:R(o),dx=b.x-o.x,dy=b.y-o.y,d=Math.hypot(dx,dy);if(d>=r+12||d<1e-6)return;const nx=dx/d,ny=dy/d;b.x+=nx*(r+12-d);b.y+=ny*(r+12-d);
+ const ux=ball?o.vx:-(o.w||0)*ny*r,uy=ball?o.vy:(o.w||0)*nx*r,vn=(b.vx-ux)*nx+(b.vy-uy)*ny;if(vn<0){const j=-1.3*vn/(ball?1+b.p.m/o.p.m:1);b.vx+=j*nx;b.vy+=j*ny;if(ball){o.vx-=j*nx*b.p.m/o.p.m;o.vy-=j*ny*b.p.m/o.p.m}}
+ if(!ball){const vt=-(b.vx-ux)*ny+(b.vy-uy)*nx,f=Math.min(1,6*h);b.vx+=vt*ny*f;b.vy-=vt*nx*f}}
+function hit(b,s,h){const dx=s[2]-s[0],dy=s[3]-s[1];let t=cl(((b.x-s[0])*dx+(b.y-s[1])*dy)/(dx*dx+dy*dy),0,1),nx=b.x-s[0]-t*dx,ny=b.y-s[1]-t*dy,d=Math.hypot(nx,ny);if(d>=15)return;
+ if(d<1e-6){nx=0;ny=-1;d=1}else{nx/=d;ny/=d}
+ b.x+=nx*(15-d);b.y+=ny*(15-d);const vn=b.vx*nx+b.vy*ny;if(vn<0){const e=vn<-80?.35:0;b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny;if(-vn>S.imp)S.imp=-vn}
+ const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty,mu=(b.p.mu+s[4])/2,dv=Math.sign(vt)*Math.min(Math.abs(vt),mu*G*Math.max(.15,-ny)*h*.5);b.vx-=dv*tx;b.vy-=dv*ty}
+function outp(){const m=M0(),n=m&&nof(m);if(!n)return null;const o=n.nodes.find(a=>a.t=='drum')||n.nodes[n.nodes.length-1];return o===m?null:o}
+function adv(d){acc=Math.min(acc+d,H*100);while(acc>=H){sub(H);acc-=H;S.t+=H}
+ const m=M0();if(m&&S.t90==null&&m.p.on&&Math.abs(m.w)>=.9*m.p.rpm*TAU/60)S.t90=S.t;
+ let z=0;for(const t of S.parts)if(t.t=='target'){t.hit=0;for(const b of S.parts)if(b.t=='ball'&&Math.abs(b.x-t.x)<t.p.w/2&&Math.abs(b.y-t.y)<25)t.hit=z=1}
+ S.tin=z?S.tin+d:0;hacc+=d;if(hacc>.05){hacc=0;const o=outp();hist.push([m?m.w*60/TAU:0,o?o.w*60/TAU:0]);if(hist.length>160)hist.shift()}
+ if(S.imp>140)sfx('hit');S.imp=0;chk(d)}
+function chk(d){if(!lv||S.done||!S.run)return;if(lv.ck(S)){S.hold+=d;if(S.hold>=(lv.hold||.8))win()}else S.hold=0}
+function reset(){S.run=0;S.t=0;S.t90=null;S.hold=0;S.tin=0;S.done=0;acc=0;hist=[];for(const p of S.parts){p.w=0;p.th=0;if(p.t=='ball'){p.x=p.x0;p.y=p.y0;p.vx=p.vy=0}if(p.t=='drum')p.p.L=p.p.L0}ui()}
+function play(){S.run=S.run?0:1;sfx('tick');stt()}
+function stp(){S.run=0;stepq=1;stt()}
+/* RENDER */
+function mt(g,r,a,b){const k=g.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r*1.2);k.addColorStop(0,a);k.addColorStop(1,b);g.fillStyle=k;g.fill()}
+function spk(g,r){g.fillStyle='#0d1115';for(let i=0;i<3;i++){const a=i*TAU/3+.5;g.beginPath();g.arc(Math.cos(a)*r*.52,Math.sin(a)*r*.52,r*.2,0,TAU);g.fill()}g.strokeStyle='#22d3ee';g.lineWidth=2;g.beginPath();g.moveTo(r*.18,0);g.lineTo(r*.9,0);g.stroke();g.fillStyle='#9fb2c1';g.beginPath();g.arc(0,0,r*.16,0,TAU);g.fill()}
+function dp(g,p,sel){g.save();g.translate(p.x,p.y);const t=p.t,q=p.p,ring=sel?'#22d3ee':'#a9bccb';
+ if(t=='gear'){const n=q.n,r=n*2,s=TAU/n;g.rotate(p.th);g.beginPath();for(let i=0;i<n;i++)for(const[o,d]of[[0,-4],[.12,4],[.4,4],[.52,-4]]){const a=(i+o)*s;g.lineTo(Math.cos(a)*(r+d),Math.sin(a)*(r+d))}g.closePath();mt(g,r,'#46535f','#232b33');g.strokeStyle=ring;g.lineWidth=1.5;g.stroke();spk(g,r)}
+ else if(t=='pulley'){const r=q.r;g.rotate(p.th);g.beginPath();g.arc(0,0,r,0,TAU);mt(g,r,'#55616d','#27303a');g.strokeStyle=ring;g.lineWidth=1.5;g.stroke();g.beginPath();g.arc(0,0,r-4,0,TAU);g.strokeStyle='#11161b';g.lineWidth=2;g.stroke();spk(g,r)}
+ else if(t=='fly'){const r=48;g.rotate(p.th);g.beginPath();g.arc(0,0,r,0,TAU);mt(g,r,'#5a5f66','#22262c');g.strokeStyle=sel?'#22d3ee':'#c58a1b';g.lineWidth=5;g.stroke();g.fillStyle='#c58a1b';for(let i=0;i<8;i++){const a=i*TAU/8;g.beginPath();g.arc(Math.cos(a)*r*.72,Math.sin(a)*r*.72,5,0,TAU);g.fill()}spk(g,r*.8)}
+ else if(t=='motor'){g.fillStyle='#212932';g.strokeStyle=sel?'#22d3ee':'#6f8191';g.lineWidth=2;g.beginPath();g.rect(-34,-34,68,68);g.fill();g.stroke();g.fillStyle=q.on?'#34d399':'#f0524f';g.beginPath();g.arc(-25,-25,3.5,0,TAU);g.fill();g.fillStyle='#8e9aa6';g.font='8px system-ui';g.font='bold 12px system-ui';g.fillText(q.on?'RUN':'OFF',-18,-21);g.fillStyle='#e9edf0';g.fillText(q.tq+' N·m',-20,30);g.rotate(p.th);g.beginPath();g.arc(0,0,14,0,TAU);mt(g,14,'#7d8b98','#2c353e');g.strokeStyle='#cfd8df';g.lineWidth=1.2;g.stroke();g.strokeStyle='#22d3ee';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(13,0);g.stroke()}
+ else if(t=='drum'){const r=q.r;g.save();g.rotate(p.th);g.beginPath();g.arc(0,0,r,0,TAU);mt(g,r,'#6b5f48','#2e2a22');g.strokeStyle=sel?'#22d3ee':'#cdb98a';g.lineWidth=1.5;g.stroke();g.strokeStyle='#4b412f';for(const f of[.85,.7,.55]){g.beginPath();g.arc(0,0,r*f,0,TAU);g.stroke()}spk(g,r*.5);g.restore();
+  if(q.m>0){const x=-r,s=sz(p);g.strokeStyle='#d8c89c';g.lineWidth=2;g.beginPath();g.moveTo(x,0);g.lineTo(x,q.L);g.stroke();g.fillStyle='#4a5561';g.strokeStyle='#b8c4cf';g.lineWidth=1.5;g.fillRect(x-s/2,q.L,s,s);g.strokeRect(x-s/2,q.L,s,s);g.fillStyle='#e9edf0';g.font='bold 9px system-ui';g.textAlign='center';g.fillText(q.m+' kg',x,q.L+s/2+3);g.textAlign='left'}}
+ else if(t=='ball'){g.rotate(p.th);g.beginPath();g.arc(0,0,12,0,TAU);mt(g,12,'#dfe6ec','#5d6b78');g.strokeStyle=sel?'#22d3ee':'#2a333c';g.lineWidth=1.5;g.stroke();g.strokeStyle='#f5a524';g.lineWidth=2.5;g.beginPath();g.moveTo(-9,0);g.lineTo(9,0);g.stroke()}
+ else if(t=='plat'){g.rotate(q.a*Math.PI/180);const w=q.w;g.fillStyle=p.lock?'#6b5526':'#56626e';g.strokeStyle=ring;g.lineWidth=1.5;g.fillRect(-w/2,-3,w,6);g.strokeRect(-w/2,-3,w,6);g.strokeStyle='#3a444e';g.beginPath();for(let x=-w/2+6;x<w/2-2;x+=10){g.moveTo(x,3);g.lineTo(x-5,9)}g.stroke()}
+ else if(t=='target'){const w=q.w,c=p.hit?'#34d399':'#f5a524';g.fillStyle=p.hit?'rgba(52,211,153,.35)':'rgba(245,165,36,.1)';g.fillRect(-w/2,-25,w,50);g.setLineDash([6,4]);g.strokeStyle=c;g.lineWidth=2;g.strokeRect(-w/2,-25,w,50);g.setLineDash([]);g.fillStyle=c;g.font='9px system-ui';g.textAlign='center';g.fillText(p.hit?'TARGET: HIT':'TARGET',0,3);g.textAlign='left'}
+ if(sel){const r=({motor:48,ball:12}[t])||(ROT[t]?R(p):q.w/2);g.setLineDash([5,4]);g.strokeStyle='#22d3ee';g.lineWidth=1.5;g.beginPath();g.arc(0,0,r+7,0,TAU);g.stroke()}
+ g.restore()}
+function belt(g,a,b){const r1=R(a)-2,r2=R(b)-2,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<=Math.abs(r1-r2)+1)return;const f=Math.atan2(dy,dx),al=Math.acos((r1-r2)/d),c=Math.cos,s=Math.sin;
+ g.beginPath();g.moveTo(a.x+r1*c(f+al),a.y+r1*s(f+al));g.lineTo(b.x+r2*c(f+al),b.y+r2*s(f+al));g.arc(b.x,b.y,r2,f+al,f-al,true);g.lineTo(a.x+r1*c(f-al),a.y+r1*s(f-al));g.arc(a.x,a.y,r1,f-al,f+al,true);
+ g.strokeStyle='#0a0c0f';g.lineWidth=7;g.stroke();g.strokeStyle='#8b5a1e';g.lineWidth=5;g.stroke();if(!ST.rm){g.setLineDash([5,7]);g.lineDashOffset=a.th*r1;g.strokeStyle='#f5a524';g.lineWidth=1.5;g.stroke();g.setLineDash([])}}
+function ar(g,x,y,u,v,c){const a=Math.atan2(v-y,u-x);g.strokeStyle=g.fillStyle=c;g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke();g.beginPath();g.moveTo(u,v);g.lineTo(u-7*Math.cos(a-.4),v-7*Math.sin(a-.4));g.lineTo(u-7*Math.cos(a+.4),v-7*Math.sin(a+.4));g.fill()}
+function draw(){const g=cx,z=cam.z,W=cv.clientWidth,Hh=cv.clientHeight;g.setTransform(1,0,0,1,0,0);g.fillStyle='#0b0e12';g.fillRect(0,0,cv.width,cv.height);g.setTransform(dpr*z,0,0,dpr*z,dpr*cam.x,dpr*cam.y);
+ const x0=-cam.x/z,y0=-cam.y/z,x1=x0+W/z,y1=y0+Hh/z;g.lineWidth=1/z;
+ for(const[s,a]of[[12,.045],[120,.13]]){if(s*z<5)continue;g.strokeStyle='rgba(120,200,220,'+a+')';g.beginPath();for(let x=Math.floor(x0/s)*s;x<x1;x+=s){g.moveTo(x,y0);g.lineTo(x,y1)}for(let y=Math.floor(y0/s)*s;y<y1;y+=s){g.moveTo(x0,y);g.lineTo(x1,y)}g.stroke()}
+ if(y1>480){g.fillStyle='#12171d';g.fillRect(x0,480,x1-x0,y1-470)}g.strokeStyle='#f5a524';g.lineWidth=2/z;g.beginPath();g.moveTo(x0,480);g.lineTo(x1,480);g.stroke();g.fillStyle='#8e9aa6';g.font='10px system-ui';g.fillText('GROUND',-100,496);
+ for(const[i,j]of S.belts){const a=gp(i),b=gp(j);if(a&&b)belt(g,a,b)}
+ for(const p of S.parts)dp(g,p,p.id==S.sel);
+ g.lineWidth=2/z;for(const[a,b]of S.mesh){const f=R(a)/Math.hypot(b.x-a.x,b.y-a.y);g.fillStyle='#34d399';g.beginPath();g.arc(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f,3.5,0,TAU);g.fill()}
+ g.setLineDash([5,4]);g.strokeStyle='#f5a524';for(const[k,a,b]of S.near){g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
+ for(const n of nets)if(n.jam){g.strokeStyle='#f0524f';for(const a of n.nodes){g.beginPath();g.arc(a.x,a.y,R(a)+9,0,TAU);g.stroke()}}
+ if(arm=='belt')for(const p of S.parts)if(ROT[p.t]){g.strokeStyle=p.id==bf?'#22d3ee':'#f5a524';g.beginPath();g.arc(p.x,p.y,R(p)+10,0,TAU);g.stroke()}
+ g.setLineDash([]);
+ if(ST.lbl){g.font='10px system-ui';for(const p of S.parts){if(ROT[p.t]&&(S.run||Math.abs(p.w)>.01)){g.fillStyle='#22d3ee';g.fillText((p.w>=0?'↻ ':'↺ ')+(Math.abs(p.w)*60/TAU).toFixed(0)+' rpm',p.x-R(p)*.6,p.y-R(p)-(p.t=='motor'?30:8))}
+  if(p.t=='ball'&&Math.abs(p.vx)+Math.abs(p.vy)>5)ar(g,p.x,p.y,p.x+p.vx*.12,p.y+p.vy*.12,'#34d399');
+  if(p.t=='drum'&&p.p.m>0){const x=p.x-p.p.r,s=sz(p),y=p.y+p.p.L+s/2,l=Math.min(70,p.p.m*1.5);ar(g,x,y,x,y+l,'#f0524f');g.fillStyle='#f0524f';g.fillText((p.p.m*9.81).toFixed(0)+' N',x+s/2+4,y+l)}}}
+ if(arm&&arm!='belt'&&mp){const e=PAL.find(x=>x[0]==arm);g.globalAlpha=.45;dp(g,{t:e[1],x:sn(mp.x),y:sn(mp.y),th:0,w:0,p:{...DEF[e[1]],...e[2],m:e[1]=='drum'?0:DEF[e[1]].m}},0);g.globalAlpha=1}}
+/* INTERACTION */
+const wp=(x,y)=>({x:(x-cam.x)/cam.z,y:(y-cam.y)/cam.z}),rc=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+function hit1(p,w){const dx=w.x-p.x,dy=w.y-p.y,t=p.t;if(t=='motor')return Math.abs(dx)<34&&Math.abs(dy)<34;if(ROT[t])return dx*dx+dy*dy<(R(p)+4)**2;if(t=='ball')return dx*dx+dy*dy<324;if(t=='target')return Math.abs(dx)<p.p.w/2&&Math.abs(dy)<25;
+ const s=seg(p),ex=s[2]-s[0],ey=s[3]-s[1],u=cl(((w.x-s[0])*ex+(w.y-s[1])*ey)/(ex*ex+ey*ey),0,1);return Math.hypot(w.x-s[0]-u*ex,w.y-s[1]-u*ey)<10}
+const hits=w=>S.parts.filter(p=>hit1(p,w)).reverse();
+const pt=new Map();let dr=null,pan=null,pz=null,moved=0,pend=null;
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{if(e.pointerType=='mouse'&&e.button>1)return;cv.setPointerCapture(e.pointerId);const[x,y]=rc(e);pt.set(e.pointerId,[x,y]);moved=0;
+ if(pt.size==2){dr=null;pan=null;pend=null;const[a,b]=[...pt.values()];pz={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,z:cam.z,cx:(a[0]+b[0])/2,cy:(a[1]+b[1])/2,ox:cam.x,oy:cam.y};return}
+ if(pt.size>2)return;const w=wp(x,y);mp=w;if(e.button==1){pan={x,y,cx:cam.x,cy:cam.y};return}if(arm){pend=w;return}
+ const hs=hits(w),h=hs.includes(gp(S.sel))?gp(S.sel):hs[0];
+ if(h){const was=S.sel==h.id;S.sel=h.id;if(!h.lock)dr={p:h,ox:w.x-h.x,oy:w.y-h.y,s0:snap(),hs,was};else pan={x,y,cx:cam.x,cy:cam.y}}else{S.sel=null;pan={x,y,cx:cam.x,cy:cam.y}}props();hud()});
+cv.addEventListener('pointermove',e=>{const[x,y]=rc(e);mp=wp(x,y);if(!pt.has(e.pointerId))return;pt.set(e.pointerId,[x,y]);
+ if(pz&&pt.size==2){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1])||1,z=cl(pz.z*d/pz.d,.25,3),wx=(pz.cx-pz.ox)/pz.z,wy=(pz.cy-pz.oy)/pz.z;cam.z=z;cam.x=(a[0]+b[0])/2-wx*z;cam.y=(a[1]+b[1])/2-wy*z;return}
+ if(dr){const w=mp;if(!moved&&Math.hypot(w.x-dr.p.x-dr.ox,w.y-dr.p.y-dr.oy)*cam.z<4)return;if(!moved){U.push(dr.s0);Rr=[];moved=1}const p=dr.p;p.x=sn(w.x-dr.ox);p.y=sn(w.y-dr.oy);if(p.t=='ball'){p.x0=p.x;p.y0=p.y;p.vx=p.vy=0}}
+ else if(pan){moved=1;cam.x=pan.cx+x-pan.x;cam.y=pan.cy+y-pan.y}});
+const up=e=>{pt.delete(e.pointerId);if(pend&&arm&&e.type=='pointerup')tap(pend);pend=null;if(pt.size<2)pz=null;if(dr&&dr.was&&!moved&&dr.hs.length>1){S.sel=dr.hs[(dr.hs.indexOf(dr.p)+1)%dr.hs.length].id;props();hud()}if(!pt.size){dr=null;pan=null}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=rc(e),z=cl(cam.z*Math.exp(-e.deltaY*.0015),.25,3),w=wp(x,y);cam.z=z;cam.x=x-w.x*z;cam.y=y-w.y*z},{passive:false});
+addEventListener('pointerup',e=>{if(drg){const k=drg;drg=null;if(document.elementFromPoint(e.clientX,e.clientY)===cv){const[x,y]=rc(e);put(k,wp(x,y))}}});
+addEventListener('keydown',e=>{if(!inLab||e.target.matches('input:not([type=range]),textarea,select'))return;const k=e.key,c=e.ctrlKey||e.metaKey;if($('#ov').classList.contains('s')&&k!='Escape')return;
+ if(k==' '){e.preventDefault();document.activeElement.blur();play()}else if(k=='Delete'||k=='Backspace'){e.preventDefault();del()}
+ else if(c&&k.toLowerCase()=='z'){e.preventDefault();e.shiftKey?redo():undo()}else if(c&&k.toLowerCase()=='y'){e.preventDefault();redo()}
+ else if(c&&k.toLowerCase()=='s'){e.preventDefault();saveDlg()}else if(k=='d'&&!c)dup();else if(k=='Escape'){arm=null;bf=null;hl();ov()}});
+function zoom(f){const w=cv.clientWidth/2,h=cv.clientHeight/2,z=cl(cam.z*f,.25,3),a=(w-cam.x)/cam.z,b=(h-cam.y)/cam.z;cam.z=z;cam.x=w-a*z;cam.y=h-b*z}
+function fit(){const w=cv.clientWidth,h=cv.clientHeight,t=Math.min(60,...S.parts.map(p=>p.y-60));cam.z=cl(Math.min(w/650,h/(510-t)),.3,1.6);cam.x=w/2-200*cam.z;cam.y=h/2-(t+510)/2*cam.z}
+function resize(){dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(w&&(cv.width!=w||cv.height!=h)){cv.width=w;cv.height=h}}
+new ResizeObserver(resize).observe($('#cn'));
+/* UI */
+function toast(m){const t=$('#tt');t.textContent=m;t.classList.add('s');clearTimeout(tt0);tt0=setTimeout(()=>t.classList.remove('s'),2600)}
+function ov(h){const o=$('#ov');if(h==null){o.classList.remove('s');return}o.innerHTML=h;o.classList.add('s')}
+function hl(){document.querySelectorAll('#lp button').forEach(b=>b.classList.toggle('on',b.dataset.k==arm))}
+function pal(){const L=$('#lp');L.innerHTML='';for(const[k,t,o]of PAL){if(lv&&(t=='belt'?!lv.belt:lv.allow[t]==null))continue;const b=document.createElement('button'),c=document.createElement('canvas'),g=c.getContext('2d');c.width=c.height=40;g.translate(20,20);
+  if(t=='belt')belt(g,{t:'pulley',x:-12,y:0,th:0,p:{r:9}},{t:'pulley',x:12,y:0,th:0,p:{r:6}});else{const r={motor:40,gear:40,pulley:28,fly:52,drum:28,ball:16,plat:74,target:44}[t];g.scale(17/r,17/r);dp(g,{t,x:0,y:0,th:0,w:0,p:{...DEF[t],...o,m:t=='drum'?0:DEF[t].m}},0)}
+  b.className='pi'+(arm==k?' on':'');b.dataset.k=k;b.title=TIP[k];b.append(c,nm(k)+(lv&&t!='belt'?' '+cnt(t)+'/'+lv.allow[t]:''));
+  b.onpointerdown=e=>{if(e.pointerType=='mouse'&&k!='belt')drg=k};b.onclick=()=>{arm=arm==k?null:k;bf=null;hl();if(arm)toast(TIP[k])};L.append(b)}}
+function props(){const p=gp(S.sel),e=$('#pp');if(!p){e.innerHTML='<p class="mu">Nothing selected. Tap a part to edit it. Drag empty space to pan, pinch or wheel to zoom.</p>';return}
+ let h='<b>'+NAME[p.t]+' #'+p.id+'</b>'+(p.lock?' <span class="mu">(fixed by the task'+(p.t=='motor'?'; direction and power can change':'')+')</span>':'')+'<div class="mu" style="margin:3px 0 6px">'+TIP[p.t]+'</div>';
+ for(const f of SC[p.t]){const[k,lb,u,mn,mx,st]=f,d=p.lock&&!(p.t=='motor'&&f.length==2)?'disabled':'';if(f.length==2)h+='<div class="row"><span>'+lb+'</span><button '+d+' onclick="tg(\''+k+'\')">'+TL[k](p.p[k])+'</button></div>';
+  else h+='<div class="row"><span>'+lb+'</span><b id="v_'+k+'" data-u="'+(u?' '+u:'')+'">'+p.p[k]+(u?' '+u:'')+'</b></div><input type="range" min="'+mn+'" max="'+mx+'" step="'+st+'" value="'+p.p[k]+'" '+d+' aria-label="'+lb+'" onpointerdown="pu()" oninput="setp(\''+k+'\',+this.value)">'}
+ e.innerHTML=h+'<div id="live" class="mu" style="margin-top:6px"></div>'}
+function hud(){const o=$('#ob');o.innerHTML=lv?'<b>'+(lv.m=='exp'?'EXPERIMENT':'CHALLENGE')+': '+lv.n+'</b><br>'+lv.i+'<br><span class="am">Goal: '+lv.g+'</span><br><span class="mu">Parts used '+S.parts.filter(p=>!p.lock).length+', par '+lv.par+'</span>':'<b>FREE BUILD</b><br>Pick a part, tap the grid to place it, then press Play.'}
+function stt(){$('#pl').textContent=S.run?'⏸ Pause':'▶ Play';$('#stt').textContent=(S.run?'RUNNING':S.t>0?'PAUSED':'STOPPED')+' · t='+S.t.toFixed(1)+' s';$('#bs').classList.toggle('on',!!ST.snap);$('#bo').classList.toggle('on',!!ST.lbl)}
+function ui(){pal();props();hud();stt()}
+function live(){inst();dgn();stt();const p=gp(S.sel),e=$('#live');if(p&&e)e.textContent=ROT[p.t]?'ω = '+p.w.toFixed(2)+' rad/s ('+(p.w*60/TAU).toFixed(0)+' rpm) · R = '+R(p)+' cm · I = '+IN(p).toFixed(3)+' kg·m²':p.t=='ball'?'v = '+(Math.hypot(p.vx,p.vy)/100).toFixed(2)+' m/s · KE = '+(.5*p.p.m*(p.vx**2+p.vy**2)/1e4).toFixed(1)+' J':''}
+function inst(){const m=M0(),n=m&&nof(m),o=outp(),dr=S.parts.find(p=>p.t=='drum'&&p.p.m>0),bl=S.parts.find(p=>p.t=='ball'),f=(v,d=1)=>v.toFixed(d);let h='';const row=(a,b)=>{h+='<div class="row"><span>'+a+'</span><b>'+b+'</b></div>'};
+ if(m&&n){const wt=m.p.dir*m.p.rpm*TAU/60,tm=m.p.on?cl(m.p.dir*m.p.tq*(1-m.w/wt),-m.p.tq,m.p.tq):0;row('Motor speed',f(m.w*60/TAU,0)+' rpm');row('Motor torque',f(tm)+' N·m');row('Power in',f(tm*m.w,0)+' W');
+  if(o){const k=n.k.get(o.id)/n.k.get(m.id);row('Output speed',f(o.w*60/TAU,0)+' rpm');row('Speed ratio out/in',f(k,2));row('Torque multiplier (ideal)','×'+f(1/Math.abs(k),2))}row('Rotor kinetic energy',f(n.nodes.reduce((s,a)=>s+.5*IN(a)*a.w*a.w,0),1)+' J')}
+ if(dr){const F=dr.p.m*9.81,v=-dr.w*dr.p.r;row('Load weight',f(F,0)+' N');row('Lift speed',f(v,1)+' cm/s');row('Power out',f(F*v/100,0)+' W');row('Energy gained',f(F*(dr.p.L0-dr.p.L)/100,0)+' J')}
+ if(bl)row('Ball speed',f(Math.hypot(bl.vx,bl.vy)/100,2)+' m/s');row('Sim time',f(S.t,1)+' s');$('#inst').innerHTML=h;
+ const c=$('#gr'),g=c.getContext('2d');g.clearRect(0,0,200,64);g.strokeStyle='#2c343e';g.strokeRect(.5,.5,199,63);const mx=Math.max(30,...hist.flat().map(Math.abs));[['#22d3ee',0],['#f5a524',1]].forEach(([col,i])=>{g.strokeStyle=col;g.beginPath();hist.forEach((v,j)=>{const x=j*200/160,y=32-v[i]/mx*28;j?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()})}
+function dgn(){const o=[],a=(l,t)=>o.push('<div class="d '+l+'"><b>'+{o:'OK',w:'WARN',b:'FAULT'}[l]+'</b> '+t+'</div>'),P=S.parts,hm=P.some(p=>p.t=='motor');
+ if(!P.length)a('w','Workspace is empty. Choose a part on the left, then tap the grid.');
+ if(P.some(p=>ROT[p.t]&&p.t!='motor')&&!hm)a('w','No power source. Add a motor.');
+ if(hm&&P.every(p=>p.t!='motor'||!p.p.on))a('w','Every motor is switched off.');
+ for(const n of nets){if(n.jam)a('b','Locked train: a closed loop has inconsistent speed ratios, for example an odd ring of meshed gears. Remove one link.');
+  if(hm&&!n.nodes.some(x=>x.t=='motor'))a('w',n.nodes.map(x=>NAME[x.t]+' #'+x.id).slice(0,4).join(', ')+' not connected to a motor. Share a shaft (same centre), mesh gear pitch circles, or join pulleys with a belt.');
+  if(n.tl>0&&n.tq>0){if(n.tl>=n.tq)a('b','Stall: the load needs '+n.tl.toFixed(0)+' N·m at the motor shaft but the motor gives '+n.tq.toFixed(0)+' N·m. Add gear reduction (larger driven gear or pulley) or a stronger motor.');else if(n.tl>.8*n.tq)a('w','Little torque margin ('+n.tl.toFixed(0)+' of '+n.tq.toFixed(0)+' N·m): expect very slow lifting.')}
+  const mm=n.nodes.find(x=>x.t=='motor'&&x.p.on),dd=n.nodes.find(x=>x.t=='drum'&&x.p.m>0);if(mm&&dd&&mm.p.dir*n.k.get(dd.id)/n.k.get(mm.id)<0)a('w','The winch is turning the way that unwinds the rope. Select the motor (tap the stack again) and flip its direction.')}
+ for(const[k,x,y,d]of S.near)a('w',k=='gap'?'Gears #'+x.id+' and #'+y.id+' are '+d.toFixed(0)+' cm too far apart to mesh (tolerance 8 cm).':'Gears #'+x.id+' and #'+y.id+' overlap by '+d.toFixed(0)+' cm: teeth would collide.');
+ if(lv&&lv.id=='e2'&&S.t90!=null&&S.t90<=1.2&&P.some(p=>p.t=='fly'))a('w','Spin-up was timed before the flywheel was mounted. Press Reset, then Play.');
+ if(!o.length)a('o','No faults detected.');$('#dg').innerHTML=o.join('')}
+/* AUDIO */
+function au(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.resume)AC.resume();return AC}
+function sfx(k){if(!ST.snd)return;const a=au();if(!a)return;const T={place:[[520,.05,'square']],tick:[[400,.04,'square']],link:[[700,.06,'triangle'],[950,.08,'triangle']],win:[[523,.12,'triangle'],[659,.12,'triangle'],[784,.3,'triangle']],hit:[[160,.07,'square']]}[k]||[];let t=a.currentTime;for(const[f,d,w]of T){const o=a.createOscillator(),g=a.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(.12*ST.vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d);t+=d*.8}}
+function hm(){if(!ST.snd||!S.run||!AC){if(hum)hum.g.gain.value=0;return}const w=Math.max(0,...nets.map(n=>Math.abs(n.w||0)));if(!hum){const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';g.gain.value=0;o.connect(g);g.connect(AC.destination);o.start();hum={o,g}}hum.o.frequency.value=40+w*3;hum.g.gain.value=w>.5?.02*ST.vol:0}
+/* SCREENS */
+function enter(){document.body.classList.add('inlab');inLab=1;const e=document.documentElement;try{(e.requestFullscreen||e.webkitRequestFullscreen).call(e).catch(()=>{})}catch(x){}try{screen.orientation.lock('landscape').catch(()=>{})}catch(x){}resize();fit()}
+function leave(){document.body.classList.remove('inlab');inLab=0;S.run=0;if(hum)hum.g.gain.value=0;try{if(document.fullscreenElement)document.exitFullscreen()}catch(x){}try{screen.orientation.unlock()}catch(x){}}
+function go(id){lv=id?LV.find(l=>l.id==id):null;const sp=+$('#spd').value;S=blank();S.spd=sp;U=[];Rr=[];arm=null;bf=null;hist=[];if(lv)for(const[t,x,y,p]of lv.pre)add(t,x,y,p,1);enter();$('#md').textContent=lv?(lv.m=='exp'?'Experiment: ':'Challenge: ')+lv.n:'Free build';ov();ui();$('#ob').classList.toggle('c',innerHeight<500);toast(lv?'Tap the card at the top left to show or hide the goal.':'Free build: pick a part, then tap the grid.')}
+function menu(){leave();ov('<div class="card"><h1>MACHINE LAB</h1><p class="mu">A mechanical engineering sandbox. Build gear trains, belts, flywheels and winches, press Play and watch torque, speed and energy respond to your design.</p><button class="big" onclick="go(null)">FREE BUILD <span class="mu">unrestricted sandbox</span></button><button class="big" onclick="lvl(\'exp\')">GUIDED EXPERIMENTS <span class="mu">'+doneN()+'/4 done</span></button><button class="big" onclick="lvl(\'chal\')">ENGINEERING CHALLENGES <span class="mu">'+(doneN()>=2?'unlocked':'finish 2 experiments')+'</span></button><button class="big" onclick="mach()">MY MACHINES</button><button class="big" onclick="how()">HOW TO PLAY</button><button class="big" onclick="sett()">SETTINGS</button></div>')}
+const back=()=>inLab?ov():menu();
+function lvl(m){ov('<div class="card"><h2>'+(m=='exp'?'GUIDED EXPERIMENTS':'ENGINEERING CHALLENGES')+'</h2>'+LV.filter(l=>l.m==m).map(l=>{const u=unl(l),s=PG[l.id]||0;return'<button '+(u?'':'disabled')+' onclick="go(\''+l.id+'\')"><b>'+l.n+'</b> <span class="mu">'+l.d+'</span><br><span class="mu">'+(u?(s?'Completed, score '+s+'/3 '+'★'.repeat(s):'Not completed'):'Locked: finish 2 experiments')+'</span></button>'}).join('')+'<button onclick="menu()">Back</button></div>')}
+function how(){ov('<div class="card"><h2>HOW TO PLAY</h2><ul style="padding-left:18px;margin:0 0 8px;line-height:1.5"><li><b>Place</b>: tap a part on the left, then tap the grid (on desktop you can drag it in).</li><li><b>Shafts</b>: put a gear, pulley or drum on the same centre as a motor or another part and they turn together.</li><li><b>Gears</b>: pitch circles must touch (±8 cm). Each mesh reverses direction. Speed ratio = driver teeth ÷ driven teeth.</li><li><b>Belts</b>: pick the Belt tool, tap two rotating parts. Same direction; ratio = driver radius ÷ driven radius.</li><li><b>Winch</b>: clockwise lifts the load. The motor torque, after the ratio, must beat the load torque or it stalls.</li><li><b>Select</b> a part to edit its sliders. Tap a stack again to reach parts underneath. Drag empty space or use two fingers to pan; wheel or pinch to zoom.</li><li><b>Keys</b>: Space play, Delete remove, D copy, Ctrl+Z and Ctrl+Shift+Z undo and redo, Ctrl+S save.</li></ul><button onclick="go(null)">Try it in Free Build</button><button onclick="back()">Back</button></div>')}
+function sett(){const b=(k,l)=>'<div class="row"><span>'+l+'</span><button onclick="st(\''+k+'\')">'+(ST[k]?'ON':'OFF')+'</button></div>';ov('<div class="card"><h2>SETTINGS</h2>'+b('snd','Sound')+'<label class="row"><span>Volume</span><input type="range" min="0" max="1" step=".05" value="'+ST.vol+'" oninput="ST.vol=+this.value;LS.s(\'ml_set\',ST)"></label>'+b('rm','Reduced motion')+b('snap','Grid snapping (12 cm)')+b('lbl','Overlays (rpm, vectors)')+'<div class="row"><span>Progress</span><button onclick="PG={};LS.s(\'ml_pg\',PG);toast(\'Progress reset\')">Reset progress</button></div><button onclick="back()">Close</button></div>')}
+function st(k){ST[k]=ST[k]?0:1;LS.s('ml_set',ST);document.documentElement.classList.toggle('rm',!!ST.rm);sett();if(inLab)stt()}
+function win(){S.done=1;S.run=0;const used=S.parts.filter(p=>!p.lock).length,s=used<=lv.par?3:used<=lv.par+2?2:1;PG[lv.id]=Math.max(PG[lv.id]||0,s);LS.s('ml_pg',PG);sfx('win');
+ ov('<div class="card"><h2>'+(lv.m=='exp'?'EXPERIMENT':'CHALLENGE')+' COMPLETE</h2><div class="stars" aria-label="Score '+s+' of 3">'+'★'.repeat(s)+'☆'.repeat(3-s)+'</div><p>'+lv.x+'</p><p class="mu">Score '+s+'/3. Parts used: '+used+' (par '+lv.par+'). Time: '+S.t.toFixed(1)+' s.</p><div class="br"><button onclick="ov()">Keep tinkering</button><button onclick="nextLv()">Next</button><button onclick="menu()">Menu</button></div></div>')}
+function nextLv(){const n=LV.slice(LV.indexOf(lv)+1).find(unl);n?go(n.id):menu()}
+function saveDlg(){ov('<div class="card"><h2>SAVE MACHINE</h2><input id="sn" maxlength="30" style="width:100%" aria-label="Machine name" value="'+esc(lastName||'My machine')+'"><div class="br"><button onclick="doSave()">Save</button><button onclick="ov()">Cancel</button></div></div>')}
+function doSave(){const n=$('#sn').value.trim()||'Untitled',a=LS.g('ml_sv',[]);a.push({id:Date.now(),n,d:new Date().toLocaleString(),lv:lv&&lv.id,s:snap()});LS.s('ml_sv',a);lastName=n;ov();toast('Saved: '+n)}
+function mach(){const a=LS.g('ml_sv',[]);ov('<div class="card"><h2>MY MACHINES</h2>'+(a.length?a.map(m=>'<div class="row"><input value="'+esc(m.n)+'" maxlength="30" aria-label="Name" onchange="svop('+m.id+',\'rn\',this.value)"><span class="mu" style="font-size:10px">'+esc(m.d)+'</span></div><div class="br"><button onclick="svop('+m.id+',\'open\')">Open</button><button onclick="svop('+m.id+',\'dup\')">Duplicate</button><button onclick="this.dataset.y?svop('+m.id+',\'del\'):(this.dataset.y=1,this.textContent=\'Tap again to delete\')">Delete</button></div>').join(''):'<p class="mu">No saved machines yet. Build something, then press Save.</p>')+'<button onclick="back()">Back</button></div>')}
+function svop(id,op,v){let a=LS.g('ml_sv',[]);const m=a.find(x=>x.id==id);if(!m)return;
+ if(op=='open'){go(m.lv||null);lastName=m.n;ld(m.s);return}
+ if(op=='rn')m.n=String(v).trim()||m.n;if(op=='dup')a.push({...m,id:Date.now(),n:m.n+' copy'});if(op=='del')a=a.filter(x=>x.id!=id);LS.s('ml_sv',a);if(op!='rn')mach()}
+/* LOOP */
+function loop(ts){requestAnimationFrame(loop);const d=Math.min(.05,(ts-lt)/1e3||0);lt=ts;if(!inLab)return;build();if(S.run)adv(d*S.spd);else if(stepq){adv(1/30);stepq=0}if(++fr%6==0)live();draw();hm()}
+menu();requestAnimationFrame(loop);
+</script></body></html>
